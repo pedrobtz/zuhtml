@@ -4,7 +4,7 @@
 # up against the 120-minute job limit by 2026-11-18.
 #
 # Pull requests run the wide quick-step (500) under a 10-minute budget; past
-# it the check fails. The weekly schedule and a manual dispatch run step 20,
+# it the check fails. The weekly schedule and a manual dispatch run step 100,
 # the sensitive setting: dispatch it on a branch with
 # `gh workflow run gctorture.yaml --ref <branch>` before a release, or before
 # merging a change to PROTECTs or finalizers.
@@ -76,7 +76,7 @@ jobs:
           fi
           # A job that reached timeout-minutes is `cancelled`; that is a
           # failure here too.
-          body="Scheduled gctorture at step 20 ended \`$RESULT\` on ${SHA:0:7}: $RUN"
+          body="Scheduled gctorture at step 100 ended \`$RESULT\` on ${SHA:0:7}: $RUN"
           if [ -n "$open" ]; then
             gh issue comment "$open" --repo "$REPO" --body "$body"
           else

@@ -325,9 +325,10 @@ Additions to, and deviations from, the shared `r-package.md` rules:
   `cran-special.yml`, with `profile: auto` (quick on an ordinary pull
   request, full on schedule, dispatch and `full-ci`).
 - `gctorture.yaml` calls `gctorture.yml`: step 500 under a 10-minute budget
-  on pull requests, step 20 weekly and on dispatch
+  on pull requests, step 100 weekly and on dispatch
   (`gh workflow run gctorture.yaml --ref <branch>` before a release or a
-  PROTECT/finalizer change). Step 20 takes about 100 minutes.
+  PROTECT/finalizer change). Step 20 took about 100 minutes; the sensitive
+  step has been 100 since 2026-12-03 (r-actions v1.49.0).
 - `hardening.yaml` (own) runs every gate script above with its canary, plus
   a weekly 30-minute fuzz run.
 - `corpus.yaml` (own) fetches the external corpus and runs
