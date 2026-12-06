@@ -1,6 +1,10 @@
 # Changelog
 
-## zuhtml 0.1.0.9000
+## zuhtml (development version)
+
+## zuhtml 0.1.1
+
+CRAN release: 2026-11-19
 
 - [`html_strings()`](https://pedrobtz.github.io/zuhtml/dev/reference/html_strings.md)
   skips the text of SVG `<script>` and `<style>`, as

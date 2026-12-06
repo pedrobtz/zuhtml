@@ -54,17 +54,17 @@ by_name <- html_read(
 )
 html_info(by_name)[c("nodes", "input_bytes", "native_bytes")]
 #> $nodes
-#> [1] 232519
+#> [1] 233734
 #> 
 #> $input_bytes
-#> [1] 4273336
+#> [1] 4296854
 #> 
 #> $native_bytes
-#> [1] 13910215
+#> [1] 13984088
 
 packages <- html_tables(by_name)[[1]]
 dim(packages)
-#> [1] 25826     2
+#> [1] 25961     2
 head(packages)
 #>              V1
 #> 1              
@@ -92,7 +92,7 @@ each package row has a link:
 
 rows <- html_elements(by_name, "table tr:not([id])")
 length(rows)
-#> [1] 25800
+#> [1] 25935
 
 packages <- data.frame(
   package = html_text_clean(html_element(rows, "td:first-child")),
@@ -125,7 +125,7 @@ first <- toupper(substr(packages$package, 1, 1))
 head(sort(table(first), decreasing = TRUE))
 #> first
 #>    S    R    C    M    P    G 
-#> 2909 2440 2087 2053 1847 1534
+#> 2937 2447 2094 2058 1855 1539
 head(packages$package[grepl("\\bshiny\\b", packages$title, ignore.case = TRUE)])
 #> [1] "a11yShiny"     "abstractr"     "activAnalyzer" "adepro"       
 #> [5] "AdverseEvents" "airGRteaching"
@@ -146,16 +146,20 @@ recent <- html_tables(by_date)[[1]]
 names(recent)
 #> [1] "Date"    "Package" "Title"
 head(recent, 3)
-#>         Date      Package                                       Title
-#> 1 2026-11-19          auk   eBird Data Extraction and Processing in R
-#> 2 2026-11-19  BioTooltipR            Add Bio Tooltips to HTML Reports
-#> 3 2026-11-19 canvasXpress Visualization Package for CanvasXpress in R
+#>         Date      Package
+#> 1 2026-12-06 clubSandwich
+#> 2 2026-12-06   scorecraft
+#> 3 2026-12-05       adoptr
+#>                                                                         Title
+#> 1 Cluster-Robust (Sandwich) Variance Estimators with Small-Sample Corrections
+#> 2            Scorecard Development and Internal Ratings-Based Risk Parameters
+#> 3                                          Adaptive Optimal Two-Stage Designs
 
 year <- substr(recent$Date, 1, 4)
 tail(table(year), 8)
 #> year
 #>  2019  2020  2021  2022  2023  2024  2025  2026 
-#>   581   863  1125  1607  2204  2649  4889 10393
+#>   571   857  1112  1595  2181  2609  4777 10750
 ```
 
 Dates stay character, as every cell does: convert them when you know
@@ -164,7 +168,7 @@ they are dates.
 ``` r
 
 range(as.Date(recent$Date))
-#> [1] "2011-09-07" "2026-11-19"
+#> [1] "2011-09-07" "2026-12-06"
 ```
 
 ## Many small tables: CRAN mirrors
@@ -194,7 +198,7 @@ mirrors <- do.call(rbind, lapply(countries, function(dt) {
   data.frame(country = html_text_clean(dt), url = rows$V1, host = rows$V2)
 }))
 nrow(mirrors)
-#> [1] 84
+#> [1] 85
 head(mirrors[, c("country", "url")])
 #>     country                                    url
 #> 1   0-Cloud           https://cloud.r-project.org/
@@ -216,9 +220,11 @@ heading:
 
 ``` r
 
-# Not run: the page did not answer when this site was built.
 top <- html_read(fetch("https://www.gutenberg.org/browse/scores/top"))
 html_text_clean(html_elements(top, "h2"))
+#> [1] "Top 100 EBooks yesterday"     "Top 100 Authors yesterday"   
+#> [3] "Top 100 EBooks last 7 days"   "Top 100 Authors last 7 days" 
+#> [5] "Top 100 EBooks last 30 days"  "Top 100 Authors last 30 days"
 ```
 
 [`html_list()`](https://pedrobtz.github.io/zuhtml/dev/reference/html_list.md)
@@ -229,12 +235,18 @@ being aligned, gives each list’s heading:
 
 ``` r
 
-# Not run: the page did not answer when this site was built.
 ols <- html_elements(top, "h2 + ol")
 lists <- lapply(ols, html_list)
 names(lists) <- html_text_clean(html_previous_sibling(ols))
 lengths(lists)
+#>     Top 100 EBooks yesterday    Top 100 Authors yesterday 
+#>                            0                            0 
+#>   Top 100 EBooks last 7 days  Top 100 Authors last 7 days 
+#>                            0                            0 
+#>  Top 100 EBooks last 30 days Top 100 Authors last 30 days 
+#>                          100                          100
 head(lists[["Top 100 EBooks yesterday"]])
+#> character(0)
 ```
 
 Each item is a string of the form “Title by Author (downloads)”. Plain
@@ -242,7 +254,6 @@ string handling turns a list into a data frame:
 
 ``` r
 
-# Not run: the page did not answer when this site was built.
 books <- lists[["Top 100 EBooks last 30 days"]]
 m <- regmatches(books, regexec("^(.*) by (.*) \\(([0-9]+)\\)$", books))
 ok <- lengths(m) == 4
@@ -252,10 +263,16 @@ top30 <- data.frame(
   downloads = as.integer(vapply(m[ok], `[`, "", 4))
 )
 head(top30)
+#>                                     title                      author downloads
+#> 1                     Pride and Prejudice                 Jane Austen    150171
+#> 2 Frankenstein; or, The modern Prometheus Mary Wollstonecraft Shelley    137776
+#> 3                Moby Dick; Or, The Whale             Herman Melville    111369
+#> 4        Alice's Adventures in Wonderland               Lewis Carroll    103863
+#> 5       The Adventures of Sherlock Holmes          Arthur Conan Doyle     71097
+#> 6                                 Dracula                 Bram Stoker     60569
 ```
 
-A few items have no author, and the pattern skips them (an unknown
-number this time).
+A few items have no author, and the pattern skips them (3 this time).
 
 ## Text: the R FAQ
 
@@ -510,7 +527,7 @@ kernel_url <- "https://cdn.kernel.org/pub/linux/kernel/v6.x/"
 kernel <- html_read(fetch(kernel_url), base_url = kernel_url)
 links <- html_elements(kernel, "pre > a:not([href='../'])")
 length(links)
-#> [1] 3838
+#> [1] 3888
 
 after <- html_text(html_next_sibling(links, elements_only = FALSE))
 fields <- strsplit(trimws(after), "[[:space:]]+")
@@ -533,12 +550,12 @@ releases <- data.frame(
 )
 tarballs <- releases[grepl("^linux-6\\.[0-9.]+\\.tar\\.xz$", releases$name), ]
 nrow(tarballs)
-#> [1] 767
+#> [1] 777
 tail(tarballs[, c("name", "date", "size")], 3)
 #>                      name        date      size
-#> 3062 linux-6.19.12.tar.xz 11-Apr-2026 156237824
-#> 3065 linux-6.19.13.tar.xz 18-Apr-2026 156237824
-#> 3068 linux-6.19.14.tar.xz 22-Apr-2026 156237824
+#> 3102 linux-6.19.12.tar.xz 11-Apr-2026 156237824
+#> 3105 linux-6.19.13.tar.xz 18-Apr-2026 156237824
+#> 3108 linux-6.19.14.tar.xz 22-Apr-2026 156237824
 ```
 
 The dates are written like `03-Oct-2022`; month names are English
@@ -551,7 +568,7 @@ invisible(Sys.setlocale("LC_TIME", "C"))
 tarballs$date <- as.Date(tarballs$date, format = "%d-%b-%Y")
 invisible(Sys.setlocale("LC_TIME", old))
 range(tarballs$date)
-#> [1] "2022-10-03" "2026-11-17"
+#> [1] "2022-10-03" "2026-12-06"
 ```
 
 Apache writes the same preformatted layout when fancy indexing is on but
@@ -582,7 +599,7 @@ flavour, is tens of megabytes of HTML: larger than the default
 
 summary_page <- fetch(paste0(cran, "web/checks/check_summary_by_package.html"))
 file.size(summary_page) / 2^20
-#> [1] 53.4757
+#> [1] 53.75426
 err <- tryCatch(html_read(summary_page), zuhtml_limit_error = function(e) e)
 err$limit
 #> [1] "max_input"
@@ -596,16 +613,16 @@ big <- html_limits(max_input = 128 * 2^20, max_memory = 4 * 2^30)
 checks <- html_read(summary_page, limits = big)
 html_info(checks)[c("nodes", "native_bytes", "parse_peak_bytes")]
 #> $nodes
-#> [1] 2626722
+#> [1] 2639004
 #> 
 #> $native_bytes
-#> [1] 169817310
+#> [1] 170650146
 #> 
 #> $parse_peak_bytes
-#> [1] 804887114
+#> [1] 808799258
 status <- html_tables(checks, limits = big)[[1]]
 dim(status)
-#> [1] 26160    17
+#> [1] 26268    17
 names(status)[1:4]
 #> [1] "Package"                               
 #> [2] "Version"                               
@@ -625,6 +642,6 @@ names(status)[1:4]
 #> [3] "r-devel Linux x86_64 (Debian Clang)" "r-devel Linux x86_64 (Debian GCC)"
 table(status[[3]])[1:5]
 #> 
-#>       ERROR  FAIL  NOTE NOTE* 
-#>   412    64     2  5265    12
+#>         ERROR ERROR*   NOTE  NOTE* 
+#>    383    105      1   5169     12
 ```
