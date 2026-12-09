@@ -54,17 +54,17 @@ by_name <- html_read(
 )
 html_info(by_name)[c("nodes", "input_bytes", "native_bytes")]
 #> $nodes
-#> [1] 233734
+#> [1] 233905
 #> 
 #> $input_bytes
-#> [1] 4296854
+#> [1] 4300014
 #> 
 #> $native_bytes
-#> [1] 13984088
+#> [1] 13994335
 
 packages <- html_tables(by_name)[[1]]
 dim(packages)
-#> [1] 25961     2
+#> [1] 25980     2
 head(packages)
 #>              V1
 #> 1              
@@ -92,7 +92,7 @@ each package row has a link:
 
 rows <- html_elements(by_name, "table tr:not([id])")
 length(rows)
-#> [1] 25935
+#> [1] 25954
 
 packages <- data.frame(
   package = html_text_clean(html_element(rows, "td:first-child")),
@@ -125,7 +125,7 @@ first <- toupper(substr(packages$package, 1, 1))
 head(sort(table(first), decreasing = TRUE))
 #> first
 #>    S    R    C    M    P    G 
-#> 2937 2447 2094 2058 1855 1539
+#> 2939 2449 2093 2059 1856 1539
 head(packages$package[grepl("\\bshiny\\b", packages$title, ignore.case = TRUE)])
 #> [1] "a11yShiny"     "abstractr"     "activAnalyzer" "adepro"       
 #> [5] "AdverseEvents" "airGRteaching"
@@ -146,20 +146,20 @@ recent <- html_tables(by_date)[[1]]
 names(recent)
 #> [1] "Date"    "Package" "Title"
 head(recent, 3)
-#>         Date      Package
-#> 1 2026-12-06 clubSandwich
-#> 2 2026-12-06   scorecraft
-#> 3 2026-12-05       adoptr
-#>                                                                         Title
-#> 1 Cluster-Robust (Sandwich) Variance Estimators with Small-Sample Corrections
-#> 2            Scorecard Development and Internal Ratings-Based Risk Parameters
-#> 3                                          Adaptive Optimal Two-Stage Designs
+#>         Date  Package
+#> 1 2026-12-09 gllvmTMB
+#> 2 2026-12-09     pixr
+#> 3 2026-12-09  plotdap
+#>                                                                    Title
+#> 1                              Generalised Linear Latent Variable Models
+#> 2                    Access Brazilian Central Bank 'PIX' Open Data 'API'
+#> 3 Easily Visualize Data from 'ERDDAP™' Servers via the 'rerddap' Package
 
 year <- substr(recent$Date, 1, 4)
 tail(table(year), 8)
 #> year
 #>  2019  2020  2021  2022  2023  2024  2025  2026 
-#>   571   857  1112  1595  2181  2609  4777 10750
+#>   571   856  1110  1594  2177  2604  4757 10803
 ```
 
 Dates stay character, as every cell does: convert them when you know
@@ -168,7 +168,7 @@ they are dates.
 ``` r
 
 range(as.Date(recent$Date))
-#> [1] "2011-09-07" "2026-12-06"
+#> [1] "2011-09-07" "2026-12-09"
 ```
 
 ## Many small tables: CRAN mirrors
@@ -599,7 +599,7 @@ flavour, is tens of megabytes of HTML: larger than the default
 
 summary_page <- fetch(paste0(cran, "web/checks/check_summary_by_package.html"))
 file.size(summary_page) / 2^20
-#> [1] 53.75426
+#> [1] 53.85804
 err <- tryCatch(html_read(summary_page), zuhtml_limit_error = function(e) e)
 err$limit
 #> [1] "max_input"
@@ -613,16 +613,16 @@ big <- html_limits(max_input = 128 * 2^20, max_memory = 4 * 2^30)
 checks <- html_read(summary_page, limits = big)
 html_info(checks)[c("nodes", "native_bytes", "parse_peak_bytes")]
 #> $nodes
-#> [1] 2639004
+#> [1] 2650989
 #> 
 #> $native_bytes
-#> [1] 170650146
+#> [1] 171236808
 #> 
 #> $parse_peak_bytes
-#> [1] 808799258
+#> [1] 811720586
 status <- html_tables(checks, limits = big)[[1]]
 dim(status)
-#> [1] 26268    17
+#> [1] 26460    17
 names(status)[1:4]
 #> [1] "Package"                               
 #> [2] "Version"                               
@@ -642,6 +642,6 @@ names(status)[1:4]
 #> [3] "r-devel Linux x86_64 (Debian Clang)" "r-devel Linux x86_64 (Debian GCC)"
 table(status[[3]])[1:5]
 #> 
-#>         ERROR ERROR*   NOTE  NOTE* 
-#>    383    105      1   5169     12
+#>       ERROR  NOTE NOTE*    OK 
+#>   551    98  5154    12 20584
 ```
