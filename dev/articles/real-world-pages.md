@@ -54,32 +54,32 @@ by_name <- html_read(
 )
 html_info(by_name)[c("nodes", "input_bytes", "native_bytes")]
 #> $nodes
-#> [1] 233905
+#> [1] 236344
 #> 
 #> $input_bytes
-#> [1] 4300014
+#> [1] 4346130
 #> 
 #> $native_bytes
-#> [1] 13994335
+#> [1] 14141534
 
 packages <- html_tables(by_name)[[1]]
 dim(packages)
-#> [1] 25980     2
+#> [1] 26251     2
 head(packages)
-#>              V1
-#> 1              
-#> 2     a11yShiny
-#> 3           a5R
-#> 4       aae.pop
-#> 5 AalenJohansen
-#> 6       aamatch
-#>                                                                            V2
-#> 1                                                                            
-#> 2                     Accessibility Enhancements to Popular R Shiny Functions
-#> 3                                            'A5' Discrete Global Grid System
-#> 4                                    Flexible Population Dynamics Simulations
-#> 5                                       Conditional Aalen-Johansen Estimation
-#> 6 Artless Automatic or Artful Multivariate Matching for Observational Studies
+#>            V1
+#> 1            
+#> 2    AATtools
+#> 3      ABACUS
+#> 4     ABC.RAP
+#> 5  ABCDscores
+#> 6 ABCanalysis
+#>                                                                          V2
+#> 1                                                                          
+#> 2          Reliability and Scoring Routines for the Approach-Avoidance Task
+#> 3      Apps Based Activities for Communicating and Understanding Statistics
+#> 4                                  Array Based CpG Region Analysis Pipeline
+#> 5 Summary Scores of the Adolescent Brain Cognitive Development (ABCD) Study
+#> 6                                                     Computed ABC Analysis
 ```
 
 The table has no header row, so the columns are `V1` and `V2`, and a few
@@ -92,7 +92,7 @@ each package row has a link:
 
 rows <- html_elements(by_name, "table tr:not([id])")
 length(rows)
-#> [1] 25954
+#> [1] 26225
 
 packages <- data.frame(
   package = html_text_clean(html_element(rows, "td:first-child")),
@@ -100,14 +100,14 @@ packages <- data.frame(
   url = html_url(html_element(rows, "a"))
 )
 head(packages, 3)
-#>     package                                                   title
-#> 1 a11yShiny Accessibility Enhancements to Popular R Shiny Functions
-#> 2       a5R                        'A5' Discrete Global Grid System
-#> 3   aae.pop                Flexible Population Dynamics Simulations
-#>                                                            url
-#> 1 https://cran.r-project.org/web/packages/a11yShiny/index.html
-#> 2       https://cran.r-project.org/web/packages/a5R/index.html
-#> 3   https://cran.r-project.org/web/packages/aae.pop/index.html
+#>    package                                                                title
+#> 1 AATtools     Reliability and Scoring Routines for the Approach-Avoidance Task
+#> 2   ABACUS Apps Based Activities for Communicating and Understanding Statistics
+#> 3  ABC.RAP                             Array Based CpG Region Analysis Pipeline
+#>                                                           url
+#> 1 https://cran.r-project.org/web/packages/AATtools/index.html
+#> 2   https://cran.r-project.org/web/packages/ABACUS/index.html
+#> 3  https://cran.r-project.org/web/packages/ABC.RAP/index.html
 ```
 
 [`html_element()`](https://pedrobtz.github.io/zuhtml/dev/reference/html_elements.md)
@@ -125,10 +125,10 @@ first <- toupper(substr(packages$package, 1, 1))
 head(sort(table(first), decreasing = TRUE))
 #> first
 #>    S    R    C    M    P    G 
-#> 2939 2449 2093 2059 1856 1539
+#> 2968 2475 2118 2077 1871 1559
 head(packages$package[grepl("\\bshiny\\b", packages$title, ignore.case = TRUE)])
-#> [1] "a11yShiny"     "abstractr"     "activAnalyzer" "adepro"       
-#> [5] "AdverseEvents" "airGRteaching"
+#> [1] "AMPLE"                "AdverseEvents"        "AlleloBin"           
+#> [4] "AssociationExplorer2" "AssumpSure"           "AtlasMaker"
 ```
 
 ## A table with a header: packages by publication date
@@ -146,20 +146,20 @@ recent <- html_tables(by_date)[[1]]
 names(recent)
 #> [1] "Date"    "Package" "Title"
 head(recent, 3)
-#>         Date  Package
-#> 1 2026-12-09 gllvmTMB
-#> 2 2026-12-09     pixr
-#> 3 2026-12-09  plotdap
-#>                                                                    Title
-#> 1                              Generalised Linear Latent Variable Models
-#> 2                    Access Brazilian Central Bank 'PIX' Open Data 'API'
-#> 3 Easily Visualize Data from 'ERDDAP™' Servers via the 'rerddap' Package
+#>         Date    Package
+#> 1 2026-12-30     CoxRTL
+#> 2 2026-12-30    cpv2017
+#> 3 2026-12-30 hovercraft
+#>                                                                        Title
+#> 1 Deployment-Oriented Recalibrated Transfer Learning for Survival Prediction
+#> 2                Microdata of the 2017 Population and Housing Census of Peru
+#> 3          Interactive, Themeable Tooltips that Pin, Expand and Host Widgets
 
 year <- substr(recent$Date, 1, 4)
 tail(table(year), 8)
 #> year
 #>  2019  2020  2021  2022  2023  2024  2025  2026 
-#>   571   856  1110  1594  2177  2604  4757 10803
+#>   567   853  1104  1586  2157  2573  4662 11247
 ```
 
 Dates stay character, as every cell does: convert them when you know
@@ -168,7 +168,7 @@ they are dates.
 ``` r
 
 range(as.Date(recent$Date))
-#> [1] "2011-09-07" "2026-12-09"
+#> [1] "2011-09-07" "2026-12-30"
 ```
 
 ## Many small tables: CRAN mirrors
@@ -181,7 +181,7 @@ the `<dd>` after it holds a table of that country’s mirrors.
 mirrors_page <- html_read(fetch(paste0(cran, "mirrors.html")))
 countries <- html_elements(mirrors_page, "dt")
 length(countries)
-#> [1] 42
+#> [1] 43
 head(html_text_clean(countries))
 #> [1] "0-Cloud"   "Argentina" "Australia" "Austria"   "Belgium"   "Brazil"
 ```
@@ -240,13 +240,18 @@ lists <- lapply(ols, html_list)
 names(lists) <- html_text_clean(html_previous_sibling(ols))
 lengths(lists)
 #>     Top 100 EBooks yesterday    Top 100 Authors yesterday 
-#>                            0                            0 
+#>                          100                          100 
 #>   Top 100 EBooks last 7 days  Top 100 Authors last 7 days 
-#>                            0                            0 
+#>                          100                          100 
 #>  Top 100 EBooks last 30 days Top 100 Authors last 30 days 
 #>                          100                          100
 head(lists[["Top 100 EBooks yesterday"]])
-#> character(0)
+#> [1] "Pride and Prejudice by Jane Austen (12691)"                                   
+#> [2] "Alice's Adventures in Wonderland by Lewis Carroll (8175)"                     
+#> [3] "Moby Dick; Or, The Whale by Herman Melville (7037)"                           
+#> [4] "The Adventures of Sherlock Holmes by Arthur Conan Doyle (5776)"               
+#> [5] "Frankenstein; or, The modern Prometheus by Mary Wollstonecraft Shelley (5584)"
+#> [6] "War and Peace by graf Leo Tolstoy (5296)"
 ```
 
 Each item is a string of the form “Title by Author (downloads)”. Plain
@@ -263,16 +268,23 @@ top30 <- data.frame(
   downloads = as.integer(vapply(m[ok], `[`, "", 4))
 )
 head(top30)
-#>                                     title                      author downloads
-#> 1                     Pride and Prejudice                 Jane Austen    150171
-#> 2 Frankenstein; or, The modern Prometheus Mary Wollstonecraft Shelley    137776
-#> 3                Moby Dick; Or, The Whale             Herman Melville    111369
-#> 4        Alice's Adventures in Wonderland               Lewis Carroll    103863
-#> 5       The Adventures of Sherlock Holmes          Arthur Conan Doyle     71097
-#> 6                                 Dracula                 Bram Stoker     60569
+#>                                                          title
+#> 1                                          Pride and Prejudice
+#> 2                             Alice's Adventures in Wonderland
+#> 3                                     Moby Dick; Or, The Whale
+#> 4                      Frankenstein; or, The modern Prometheus
+#> 5                            The Adventures of Sherlock Holmes
+#> 6 A Christmas Carol in Prose; Being a Ghost Story of Christmas
+#>                        author downloads
+#> 1                 Jane Austen    255494
+#> 2               Lewis Carroll    168172
+#> 3             Herman Melville    152876
+#> 4 Mary Wollstonecraft Shelley    130053
+#> 5          Arthur Conan Doyle    117508
+#> 6             Charles Dickens    111853
 ```
 
-A few items have no author, and the pattern skips them (3 this time).
+A few items have no author, and the pattern skips them (2 this time).
 
 ## Text: the R FAQ
 
@@ -527,7 +539,7 @@ kernel_url <- "https://cdn.kernel.org/pub/linux/kernel/v6.x/"
 kernel <- html_read(fetch(kernel_url), base_url = kernel_url)
 links <- html_elements(kernel, "pre > a:not([href='../'])")
 length(links)
-#> [1] 3888
+#> [1] 3953
 
 after <- html_text(html_next_sibling(links, elements_only = FALSE))
 fields <- strsplit(trimws(after), "[[:space:]]+")
@@ -550,12 +562,12 @@ releases <- data.frame(
 )
 tarballs <- releases[grepl("^linux-6\\.[0-9.]+\\.tar\\.xz$", releases$name), ]
 nrow(tarballs)
-#> [1] 777
+#> [1] 790
 tail(tarballs[, c("name", "date", "size")], 3)
 #>                      name        date      size
-#> 3102 linux-6.19.12.tar.xz 11-Apr-2026 156237824
-#> 3105 linux-6.19.13.tar.xz 18-Apr-2026 156237824
-#> 3108 linux-6.19.14.tar.xz 22-Apr-2026 156237824
+#> 3154 linux-6.19.12.tar.xz 11-Apr-2026 156237824
+#> 3157 linux-6.19.13.tar.xz 18-Apr-2026 156237824
+#> 3160 linux-6.19.14.tar.xz 22-Apr-2026 156237824
 ```
 
 The dates are written like `03-Oct-2022`; month names are English
@@ -568,7 +580,7 @@ invisible(Sys.setlocale("LC_TIME", "C"))
 tarballs$date <- as.Date(tarballs$date, format = "%d-%b-%Y")
 invisible(Sys.setlocale("LC_TIME", old))
 range(tarballs$date)
-#> [1] "2022-10-03" "2026-12-06"
+#> [1] "2022-10-03" "2026-12-30"
 ```
 
 Apache writes the same preformatted layout when fancy indexing is on but
@@ -599,7 +611,7 @@ flavour, is tens of megabytes of HTML: larger than the default
 
 summary_page <- fetch(paste0(cran, "web/checks/check_summary_by_package.html"))
 file.size(summary_page) / 2^20
-#> [1] 53.85804
+#> [1] 54.23538
 err <- tryCatch(html_read(summary_page), zuhtml_limit_error = function(e) e)
 err$limit
 #> [1] "max_input"
@@ -613,16 +625,16 @@ big <- html_limits(max_input = 128 * 2^20, max_memory = 4 * 2^30)
 checks <- html_read(summary_page, limits = big)
 html_info(checks)[c("nodes", "native_bytes", "parse_peak_bytes")]
 #> $nodes
-#> [1] 2650989
+#> [1] 2652649
 #> 
 #> $native_bytes
-#> [1] 171236808
+#> [1] 171798620
 #> 
 #> $parse_peak_bytes
-#> [1] 811720586
+#> [1] 813997018
 status <- html_tables(checks, limits = big)[[1]]
 dim(status)
-#> [1] 26460    17
+#> [1] 26309    17
 names(status)[1:4]
 #> [1] "Package"                               
 #> [2] "Version"                               
@@ -642,6 +654,6 @@ names(status)[1:4]
 #> [3] "r-devel Linux x86_64 (Debian Clang)" "r-devel Linux x86_64 (Debian GCC)"
 table(status[[3]])[1:5]
 #> 
-#>       ERROR  NOTE NOTE*    OK 
-#>   551    98  5154    12 20584
+#>       ERROR  FAIL  NOTE NOTE* 
+#>   123    88     2  5106     5
 ```
